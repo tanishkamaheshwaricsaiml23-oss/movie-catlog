@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Catalog Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button.delete-btn {
+            background: #e84c3d;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        button.delete-btn:hover {
+            background: #c73f2f;
+        }
+
+        button.edit-btn {
+            background: #f39c12;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        button.edit-btn:hover {
+            background: #d68910;
+        }
+
+        button.save-btn {
+            background: #27ae60;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        button.save-btn:hover {
+            background: #229954;
+        }
+
+        button.cancel-btn {
+            background: #95a5a6;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        button.cancel-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .movies-section {
+            margin-top: 30px;
+        }
+
+        .movies-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .movie-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .movie-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .movie-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .movie-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .movie-info-item {
+            padding: 5px 0;
+        }
+
+        .movie-info-label {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .editable-field {
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 3px;
+            transition: background 0.2s;
+        }
+
+        .editable-field:hover {
+            background: #e9ecef;
+        }
+
+        .editable-field.editing {
+            background: white;
+            border: 1px solid #667eea;
+        }
+
+        .movie-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .no-movies {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .editable-input {
+            width: 100px;
+            padding: 5px;
+            border: 1px solid #667eea;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Movie Catalog Management</h1>
+
+        <div id="message"></div>
+
+        <div class="form-section">
+            <h2 style="margin-bottom: 15px;">Add New Movie</h2>
+            <form id="movieForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title">Title *</label>
+                        <input type="text" id="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="director">Director *</label>
+                        <input type="text" id="director" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="genre">Genre</label>
+                        <input type="text" id="genre">
+                    </div>
+                    <div class="form-group">
+                        <label for="releaseYear">Release Year</label>
+                        <input type="number" id="releaseYear">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="rating">Rating (0-10)</label>
+                        <input type="number" id="rating" min="0" max="10" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="duration">Duration (minutes)</label>
+                        <input type="number" id="duration">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="language">Language</label>
+                    <input type="text" id="language" value="English">
+                </div>
+
+                <button type="submit" style="width: 100%;">Add Movie</button>
+            </form>
+        </div>
+
+        <div class="movies-section">
+            <h2>All Movies</h2>
+            <div id="moviesContainer" class="loading">Loading movies...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/movies';
+
+        // Fetch and display all movies
+        async function loadMovies() {
+            try {
+                const response = await fetch(API_URL);
+                const movies = await response.json();
+
+                const container = document.getElementById('moviesContainer');
+                
+                if (movies.length === 0) {
+                    container.innerHTML = '<div class="no-movies">No movies found. Add one to get started!</div>';
+                    return;
+                }
+
+                container.innerHTML = movies.map(movie => `
+                    <div class="movie-card">
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-info">
+                            <div class="movie-info-item">
+                                <span class="movie-info-label">Director:</span> ${movie.director}
+                            </div>
+                            <div class="movie-info-item">
+                                <span class="movie-info-label">Genre:</span> ${movie.genre || 'N/A'}
+                            </div>
+                            <div class="movie-info-item">
+                                <span class="movie-info-label">Release Year:</span> ${movie.releaseYear || 'N/A'}
+                            </div>
+                            <div class="movie-info-item">
+                                <span class="movie-info-label">Language:</span> ${movie.language || 'English'}
+                            </div>
+                            <div class="movie-info-item">
+                                <span class="movie-info-label">Rating:</span>
+                                <span class="editable-field" onclick="editField(this, 'rating', '${movie._id}', ${movie.rating || 0})">
+                                    ${movie.rating || 'N/A'} ⭐
+                                </span>
+                            </div>
+                            <div class="movie-info-item">
+                                <span class="movie-info-label">Duration:</span>
+                                <span class="editable-field" onclick="editField(this, 'duration', '${movie._id}', ${movie.duration || 0})">
+                                    ${movie.duration || 'N/A'} min
+                                </span>
+                            </div>
+                        </div>
+                        <div class="movie-actions">
+                            <button class="delete-btn" onclick="deleteMovie('${movie._id}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('moviesContainer').innerHTML = '<div class="error">Error loading movies</div>';
+                console.error('Error loading movies:', err);
+            }
+        }
+
+        // Add new movie
+        document.getElementById('movieForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const newMovie = {
+                title: document.getElementById('title').value,
+                director: document.getElementById('director').value,
+                genre: document.getElementById('genre').value,
+                releaseYear: document.getElementById('releaseYear').value || null,
+                rating: document.getElementById('rating').value || null,
+                duration: document.getElementById('duration').value || null,
+                language: document.getElementById('language').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newMovie)
+                });
+
+                if (response.ok) {
+                    showMessage('Movie added successfully!', 'success');
+                    document.getElementById('movieForm').reset();
+                    document.getElementById('language').value = 'English';
+                    loadMovies();
+                } else {
+                    showMessage('Error adding movie', 'error');
+                }
+            } catch (err) {
+                showMessage('Error adding movie', 'error');
+                console.error('Error adding movie:', err);
+            }
+        });
+
+        // Delete movie
+        async function deleteMovie(id) {
+            if (!confirm('Are you sure you want to delete this movie?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('Movie deleted successfully!', 'success');
+                    loadMovies();
+                } else {
+                    showMessage('Error deleting movie', 'error');
+                }
+            } catch (err) {
+                showMessage('Error deleting movie', 'error');
+                console.error('Error deleting movie:', err);
+            }
+        }
+
+        // Edit rating or duration inline
+        function editField(element, field, movieId, currentValue) {
+            if (element.classList.contains('editing')) return;
+
+            const container = element.parentElement;
+            const inputValue = currentValue || '';
+            
+            element.classList.add('editing');
+            element.innerHTML = `
+                <input type="number" class="editable-input" value="${inputValue}" id="editInput">
+                <button class="save-btn" onclick="saveEdit('${movieId}', '${field}', this)">Save</button>
+                <button class="cancel-btn" onclick="cancelEdit(this)">Cancel</button>
+            `;
+
+            document.getElementById('editInput').focus();
+        }
+
+        async function saveEdit(movieId, field, button) {
+            const input = button.parentElement.querySelector('.editable-input');
+            const value = parseFloat(input.value);
+
+            try {
+                const updateData = { [field]: value };
+                const response = await fetch(`${API_URL}/${movieId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (response.ok) {
+                    showMessage(`${field} updated successfully!`, 'success');
+                    loadMovies();
+                } else {
+                    showMessage('Error updating movie', 'error');
+                }
+            } catch (err) {
+                showMessage('Error updating movie', 'error');
+                console.error('Error updating movie:', err);
+            }
+        }
+
+        function cancelEdit(button) {
+            loadMovies();
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Load movies on page load
+        loadMovies();
+    </script>
+</body>
+</html>
